@@ -729,7 +729,7 @@ export default function AdminCRMPanel() {
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-heading text-lg font-medium">Cash & Bank Balance</h3>
               <div className="flex gap-2">
-                <AttendanceUnlock employees={users} />
+                <AttendanceUnlock employees={allUsers} />
                 <Button size="sm" variant="outline" className="rounded-full text-xs text-red-500 border-red-200" onClick={async()=>{const pw=await confirm({title:"Enter admin delete password to reset ALL finance:",input:{}});if(!pw)return;try{await axios.post(`${API}/finance/reset`,{password:pw});toast.success("Finance reset to zero");fetchData();}catch(e){toast.error(e.response?.data?.detail||"Failed");}}} data-testid="reset-finance-btn">Reset</Button>
                 <Button size="sm" variant="outline" className="rounded-full text-xs" onClick={()=>setShowFinTransfer(true)} data-testid="transfer-btn">Transfer</Button>
                 <Button size="sm" className="rounded-full bg-[#3B5249] text-white text-xs" onClick={()=>setShowFinTxn(true)} data-testid="add-txn-btn"><Plus className="w-3 h-3 mr-1"/>Add Entry</Button>
