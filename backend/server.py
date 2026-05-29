@@ -40,7 +40,7 @@ COMPANY = {
     "phone": "+91 94461 25745",
     "email": "manager@celestaglow.com",
     "website": "www.celestaglow.com",
-    "work_hours": "9:30 AM – 5:30 PM (Monday to Saturday)",
+    "work_hours": "9:00 AM – 6:00 PM (Monday to Saturday)",
     "total_break": "1 hour total per day",
     "weekly_off": "Sunday",
     "notice_period": "30 days (as per company policy & Indian labour law)",
@@ -5948,12 +5948,17 @@ async def update_hiring_candidate(cid: str, data: dict, current_user: dict = Dep
 
 @api_router.delete("/hiring/candidates/{cid}")
 async def delete_hiring_candidate(cid: str, data: dict = None, current_user: dict = Depends(get_current_user)):
-    """Remove a duplicate / wrong candidate. Admin + HR Manager only. Requires HR delete password."""
+    """Remove a duplicate / wrong candidate. Admin + HR Manager only.
+    HR Manager: no password required (role check only).
+    Admin: requires DELETE_PASSWORD."""
     if current_user['role'] not in ('admin', 'hr_manager'):
         raise HTTPException(status_code=403, detail="Only Admin or HR Manager can delete candidates")
-    pwd = (data or {}).get("password", "") if data else ""
-    if pwd not in (HR_DELETE_PASSWORD, DELETE_PASSWORD):
-        raise HTTPException(status_code=403, detail="Wrong delete password")
+    # HR Manager does NOT need a delete password (role-based access only).
+    # Admin still needs the master delete password for safety.
+    if current_user['role'] == 'admin':
+        pwd = (data or {}).get("password", "") if data else ""
+        if pwd not in (HR_DELETE_PASSWORD, DELETE_PASSWORD):
+            raise HTTPException(status_code=403, detail="Wrong delete password")
     cand = await db.hiring_candidates.find_one({"id": cid}, {"_id": 0, "status": 1, "name": 1})
     if not cand:
         raise HTTPException(status_code=404, detail="Candidate not found")
@@ -5962,16 +5967,19 @@ async def delete_hiring_candidate(cid: str, data: dict = None, current_user: dic
     r = await db.hiring_candidates.delete_one({"id": cid})
     # Cascade: detach any HR call logs linked to this candidate so they don't reference a ghost
     await db.hr_call_logs.update_many({"linked_candidate_id": cid}, {"$set": {"linked_candidate_id": "", "linked_candidate_name": ""}})
+    await log_audit("delete_candidate", "hiring_candidates", cid, current_user['id'], current_user.get('name',''), f"Deleted candidate: {cand.get('name','')}")
     return {"message": "Candidate deleted" if r.deleted_count else "Nothing to delete", "name": cand.get("name", "")}
 
 @api_router.post("/hiring/candidates/bulk-delete")
 async def bulk_delete_hiring_candidates(data: dict, current_user: dict = Depends(get_current_user)):
-    """Bulk delete candidates. Admin + HR Manager only. Skips already-hired entries."""
+    """Bulk delete candidates. Admin + HR Manager only. Skips already-hired entries.
+    HR Manager does not need a password; Admin still does for safety."""
     if current_user['role'] not in ('admin', 'hr_manager'):
         raise HTTPException(status_code=403, detail="Only Admin or HR Manager can delete candidates")
-    pwd = (data or {}).get("password", "")
-    if pwd not in (HR_DELETE_PASSWORD, DELETE_PASSWORD):
-        raise HTTPException(status_code=403, detail="Wrong delete password")
+    if current_user['role'] == 'admin':
+        pwd = (data or {}).get("password", "")
+        if pwd not in (HR_DELETE_PASSWORD, DELETE_PASSWORD):
+            raise HTTPException(status_code=403, detail="Wrong delete password")
     ids = data.get("ids") or []
     if not isinstance(ids, list) or not ids:
         raise HTTPException(status_code=400, detail="ids list is required")
@@ -8082,6 +8090,15 @@ async def delete_collab_contact(cid: str, current_user: dict = Depends(get_curre
 
 
 # Register all routes (must be after every @api_router decorator above)
+# Register user-requested enhancements module (pickup locations, order soft-delete,
+# telecaller transfer, lead status counts, AI expense categorization, hiring
+# positions, demo data seeder). MUST run BEFORE include_router so routes are mounted.
+try:
+    from user_enhancements import register_enhancements
+    register_enhancements(api_router, db, get_current_user, log_audit, logger)
+except Exception as _ue:
+    logger.error(f"user_enhancements registration failed: {_ue}")
+
 app.include_router(api_router)
 
 @app.websocket("/api/ws/notifications")
