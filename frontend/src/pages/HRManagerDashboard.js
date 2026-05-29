@@ -22,6 +22,7 @@ import GlobalSearch from "../components/GlobalSearch";
 import DocumentTemplatesEditor from "../components/DocumentTemplatesEditor";
 import HrEfficiencyPanel from "../components/HrEfficiencyPanel";
 import HiringPositionsPanel from "../components/HiringPositionsPanel";
+import AttendanceUnlock from "../components/AttendanceUnlock";
 import AgentWithdrawPanel from "../components/AgentWithdrawPanel";
 import DailyReportButton from "../components/DailyReportButton";
 import EmployeeProfileDialog from "../components/EmployeeProfileDialog";
@@ -579,6 +580,7 @@ export default function HRManagerDashboard() {
                   <p className="text-[10px] text-[#59615D]">All marking is HR-only • IST {dailyAtt.ist_now || "—"} • Logout time unlocks at {dailyAtt.logout_unlock_at || "17:30 IST"} {!dailyAtt.can_set_logout && attDate === new Date().toISOString().slice(0,10) && <span className="text-[#A66E4E] font-medium">🔒 Locked</span>}{dailyAtt.can_set_logout && <span className="text-[#6B8E6B] font-medium">🔓 Unlocked</span>}</p>
                 </div>
                 <div className="flex items-center gap-2">
+                  <AttendanceUnlock employees={employees} />
                   <Label className="text-xs text-[#59615D]">Date:</Label>
                   <Input type="date" value={attDate} onChange={e=>setAttDate(e.target.value)} className="rounded-full h-8 text-xs w-36" data-testid="att-date-picker"/>
                   <Button size="sm" variant="outline" className="rounded-full text-[10px] h-8" onClick={()=>setAttDate(new Date().toISOString().slice(0,10))}>Today</Button>

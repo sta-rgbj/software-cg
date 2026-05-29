@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Test the newly added enhancement endpoints in /app/backend/user_enhancements.py for the Celesta Glow CRM"
+user_problem_statement: "Test the Phase-3 enhancement endpoints in /app/backend/phase3_enhancements.py for Celesta Glow CRM"
 
 backend:
   - task: "Pickup Locations - List endpoint"
@@ -321,15 +321,255 @@ backend:
         agent: "testing"
         comment: "COMPANY dict work_hours verified. Updated to '9:00 AM – 6:00 PM (Monday to Saturday)' as requested. This appears in all letterhead footers for offer letters, appointment letters, etc."
 
+  - task: "Finance Proof Upload - Admin and Finance Manager"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/finance/proofs/upload tested successfully. Admin and finance_manager can upload payment proofs (JPG/PNG/WEBP/PDF, max 10MB). Returns file_id, url, filename, size, content_type. Telecaller correctly rejected with 403. Files stored in /app/backend/uploads/finance_proofs/."
+
+  - task: "Finance Proof Creation - Metadata storage"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/finance/proofs tested successfully. Creates proof record with title, amount, payment_date, payment_type, category, vendor, file_url, filename, notes. Test proof created: 'Office Rent Payment - March 2026' for Rs.25,000. Returns proof object with generated ID."
+
+  - task: "Finance Proofs List - Basic listing"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/finance/proofs tested successfully. Returns list of all proofs with total amount and count. Admin/finance_manager only. Test showed 1 proof totaling Rs.25,000."
+
+  - task: "Finance Proofs Grouping - By month"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/finance/proofs?group_by=month tested successfully. Returns groups array with key (YYYY-MM), items, total, count. Test showed 1 month group (2026-03) with 1 item totaling Rs.25,000."
+
+  - task: "Finance Proofs Grouping - By vendor"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/finance/proofs?group_by=vendor tested successfully. Returns groups by vendor name. Test showed 1 vendor group 'Landlord - Parakkal Office' with 1 item totaling Rs.25,000."
+
+  - task: "Finance Proofs Grouping - By category with filters"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/finance/proofs?group_by=category&year=2026 tested successfully. Supports filtering by year/month/vendor/category/department and grouping by date/month/vendor/payment_type/department/category. Test showed 1 category group 'Rent & Property' with 1 item totaling Rs.25,000."
+
+  - task: "Finance Proof Deletion"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "DELETE /api/finance/proofs/{id} tested successfully. Admin/finance_manager can delete proofs. Removes file from disk and database record. Test proof deleted successfully."
+
+  - task: "Planned Payments Creation"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/finance/planned-payments tested successfully. Creates scheduled payment with title, due_date, amount, vendor, category, recurring (none/monthly/quarterly/yearly), status, notes. Test payment created: 'Electricity Bill - June 2026' for Rs.8,500 with monthly recurring."
+
+  - task: "Planned Payments List - Date filtering"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/finance/planned-payments?from_date=2026-01-01&to_date=2026-12-31 tested successfully. Returns items sorted by due_date with total unpaid amount. Test showed 1 planned payment totaling Rs.8,500 unpaid."
+
+  - task: "Planned Payments Mark Paid"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "PUT /api/finance/planned-payments/{id}/mark-paid tested successfully. Updates status to 'paid', sets paid_at timestamp, optionally stores proof_url. Test payment marked as paid successfully."
+
+  - task: "Planned Payments Deletion"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "DELETE /api/finance/planned-payments/{id} tested successfully. Admin/finance_manager can delete planned payments. Test payment deleted successfully."
+
+  - task: "Budgets Creation - Upsert behavior"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/finance/budgets tested successfully. Creates/updates budget with category, budget_amount, year, month, notes. Upsert behavior: one budget per category/month/year combination. Test budget created: 'Marketing & Advertising' Rs.20,000 for May 2026."
+
+  - task: "Budgets List - Auto-computed spent/remaining"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/finance/budgets?year=2026&month=5 tested successfully. Returns budgets with auto-computed spent (from expenses collection), remaining (budget_amount - spent), over_budget flag (spent > budget_amount), usage_pct. Test showed 1 budget with Rs.0 spent, Rs.20,000 remaining, 0% usage, not over-budget."
+
+  - task: "Budgets Deletion"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "DELETE /api/finance/budgets/{id} tested successfully. Admin/finance_manager can delete budgets. Test budget deleted successfully."
+
+  - task: "Product Images Upload - Multiple files"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/products/upload-images tested successfully. Admin/inventory_manager/sales_manager can upload up to 10 images at once (JPG/PNG/WEBP, max 5MB each). Returns {uploaded: [{url, filename, size}], count}. Test uploaded 3 images successfully. Files stored in /app/backend/uploads/product_images/."
+
+  - task: "Product Images Upload - Bad file type rejection"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/products/upload-images bad file type handling tested successfully. Silently skips non-image files (not JPG/PNG/WEBP) and files >5MB. Returns count of successfully uploaded files. Test with 2 good images + 1 text file correctly uploaded only 2 files."
+
+  - task: "Product Images Upload - Role-based access"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/products/upload-images role-based access tested successfully. Telecaller correctly rejected with 403. Only admin/inventory_manager/sales_manager can upload product images."
+
+  - task: "Attendance Unlock - Admin and HR"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "POST /api/attendance/unlock tested successfully. Admin and HR Manager can unlock late check-out for employees. Creates unlock record in attendance_unlocks collection, updates today's attendance with late_unlock:true, late_unlock_at, late_unlock_by. Test unlocked tc-001 and tc-002 successfully. Telecaller correctly rejected with 403."
+
+  - task: "Attendance Unlocks Today - List"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "GET /api/attendance/unlocks/today tested successfully. Returns list of today's attendance unlocks with user_id, date, unlocked_at, unlocked_by, unlocked_by_name, reason. Test showed 2 unlocks for today (tc-001 and tc-002)."
+
+  - task: "Role-based Access Control - Finance endpoints"
+    implemented: true
+    working: true
+    file: "/app/backend/phase3_enhancements.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "Role-based access control verified successfully. Finance endpoints (/api/finance/proofs, /api/finance/planned-payments, /api/finance/budgets) correctly restricted to admin and finance_manager only. HR Manager correctly rejected with 403 on finance endpoints. Telecaller correctly rejected with 403 on all finance and product upload endpoints."
+
 frontend:
   # No frontend testing required for this task
 
 metadata:
   created_by: "testing_agent"
   version: "1.0"
-  test_sequence: 1
+  test_sequence: 2
   run_ui: false
-  last_tested: "2026-05-29T13:51:42+00:00"
+  last_tested: "2026-05-29T14:52:22+00:00"
 
 test_plan:
   current_focus: []
@@ -340,3 +580,5 @@ test_plan:
 agent_communication:
   - agent: "testing"
     message: "Comprehensive testing completed for all 17 enhancement endpoints plus bonus verifications. All tests PASSED successfully. Created /app/backend_test.py with automated test suite covering: 1) Pickup locations (list/create/set-default), 2) Hiring positions (list/create), 3) Lead status counts (role-based filtering for admin/telecaller/sales_manager), 4) Expense categorization (AI keyword matching), 5) Expense heads list, 6) Expense analytics, 7) Demo data seeder (idempotent), 8) HR candidate delete (no password for HR role), 9) Order soft-delete (admin + sales_manager), 10) Orders trash list, 11) Order restore (admin only), 12) Telecaller transfer (full data migration), 13) Telecaller transfers history, 14) Investments list, 15) Company work_hours verification. All endpoints working correctly with proper authentication, authorization, role-based access control, and data validation. No issues found. Test results: 21/21 tests passed."
+  - agent: "testing"
+    message: "Phase-3 enhancement endpoints testing completed successfully. All 24 tests PASSED. Created /app/phase3_test.py with comprehensive test suite covering: 1) Finance proof upload (admin/finance_manager, reject telecaller with 403), 2) Finance proof creation with metadata, 3) Finance proofs listing (basic, grouped by month/vendor/category with filters), 4) Finance proof deletion, 5) Planned payments (create, list with date filters, mark paid, delete), 6) Budgets (create with upsert, list with auto-computed spent/remaining/over_budget, delete), 7) Product images upload (multiple files, bad file type rejection, role-based access), 8) Attendance unlock (admin/HR only, reject telecaller with 403), 9) Attendance unlocks today list, 10) Role-based access verification (HR gets 403 on finance endpoints). All endpoints working correctly with proper file uploads, grouping logic, auto-computation, role-based access control, and data validation. No issues found. Test results: 24/24 tests passed."

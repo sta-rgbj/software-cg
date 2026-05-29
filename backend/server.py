@@ -8099,6 +8099,14 @@ try:
 except Exception as _ue:
     logger.error(f"user_enhancements registration failed: {_ue}")
 
+# Phase-3 enhancements (finance proofs, multi-image upload, attendance unlock,
+# planned payments, budgets, smart-categorization)
+try:
+    from phase3_enhancements import register_phase3
+    register_phase3(api_router, db, get_current_user, log_audit, logger)
+except Exception as _p3:
+    logger.error(f"phase3_enhancements registration failed: {_p3}")
+
 app.include_router(api_router)
 
 @app.websocket("/api/ws/notifications")
