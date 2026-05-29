@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Edit2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Edit2, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import OrderEditDialog from "./OrderEditDialog";
 import DelhiveryShipActions from "./DelhiveryShipActions";
 import LabelPrintButton, { BulkLabelButton } from "./LabelPrintButton";
@@ -84,6 +84,20 @@ export default function OrdersPanel({ role, showCreateButton, onCreateOrder }) {
     try { await axios.put(`${API}/orders/${id}/approve`); toast.success("Approved"); fetchOrders(); }
     catch (e) { toast.error(e.response?.data?.detail || "Failed"); }
   };
+
+  const deleteOrder = async (o) => {
+    const reason = window.prompt(`Soft-delete order ${o.id} (Rs.${o.total_amount || 0})?\n\nEnter reason:`);
+    if (reason === null) return;
+    try {
+      await axios.delete(`${API}/orders/${o.id}/soft-delete`, { data: { reason } });
+      toast.success("Order moved to trash");
+      fetchOrders();
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "Delete failed");
+    }
+  };
+
+  const canDelete = (o) => (role === "admin" || role === "sales_manager") && !o.deleted;
 
   const toggleSel = (id) => setSelected(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
   const toggleSelAll = () => setSelected(s => s.length === orders.length ? [] : orders.map(o => o.id));
@@ -168,6 +182,7 @@ export default function OrdersPanel({ role, showCreateButton, onCreateOrder }) {
                       <GstInvoiceButton orderId={o.id} compact />
                       {o.status === "pending" && (role === "admin" || role === "sales_manager" || role === "district_manager") && <Button size="sm" className="rounded-full text-[10px] h-7 px-2 bg-[#6B8E6B] text-white" onClick={() => approveOrder(o.id)} data-testid={`approve-${o.id}`}>Approve</Button>}
                       <DelhiveryShipActions order={o} role={role} onChange={fetchOrders} compact />
+                      {canDelete(o) && <Button size="sm" variant="outline" className="rounded-full text-[10px] h-7 px-2 border-red-300 text-red-600 hover:bg-red-50" onClick={() => deleteOrder(o)} data-testid={`delete-order-${o.id}`}><Trash2 className="w-3 h-3 mr-1" />Delete</Button>}
                     </div>
                   </div>
                 </div>

@@ -28,6 +28,9 @@ import ForecastChart from "../components/ForecastChart";
 import HrEfficiencyPanel from "../components/HrEfficiencyPanel";
 import DarkModeToggle from "../components/DarkModeToggle";
 import TotpSetupButton from "../components/TotpSetupButton";
+import PickupLocationsPanel from "../components/PickupLocationsPanel";
+import TelecallerTransferPanel from "../components/TelecallerTransferPanel";
+import HiringPositionsPanel from "../components/HiringPositionsPanel";
 import LeadKanban from "../components/LeadKanban";
 import TrashView from "../components/TrashView";
 import CsvExportButton from "../components/CsvExportButton";
@@ -488,7 +491,7 @@ export default function AdminCRMPanel() {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="bg-white border border-[#E5E3DB] rounded-full p-1 h-auto flex-wrap gap-0.5">
-            {[{v:"users",l:"Users"},{v:"employees",l:"👥 Employees"},{v:"store",l:"🛍 Store"},{v:"agentwithdraws",l:"💰 Agent Payouts"},{v:"efficiency",l:"⚡ Efficiency"},{v:"forecast",l:"📈 Forecast"},{v:"pipeline",l:"🔀 Pipeline"},{v:"products",l:"Products"},{v:"pnl",l:"P&L"},{v:"states",l:"States"},{v:"orders",l:"Orders"},{v:"leads",l:"Leads"},{v:"conversations",l:"Conversations"},{v:"finance",l:"Finance"},{v:"commissions",l:"Commission"},{v:"funds",l:"Funds"},{v:"expenses",l:"Expenses"},{v:"payroll",l:"Payroll"},{v:"instructions",l:"Instructions"},{v:"hr",l:"HR"},{v:"invest",l:"Invest"},{v:"content",l:"Content"},{v:"audit",l:"Audit"},{v:"trash",l:"🗑 Trash"}].map(t=>(
+            {[{v:"users",l:"Users"},{v:"employees",l:"👥 Employees"},{v:"store",l:"🛍 Store"},{v:"pickup",l:"📍 Pickup"},{v:"agentwithdraws",l:"💰 Agent Payouts"},{v:"efficiency",l:"⚡ Efficiency"},{v:"forecast",l:"📈 Forecast"},{v:"pipeline",l:"🔀 Pipeline"},{v:"products",l:"Products"},{v:"pnl",l:"P&L"},{v:"states",l:"States"},{v:"orders",l:"Orders"},{v:"leads",l:"Leads"},{v:"conversations",l:"Conversations"},{v:"finance",l:"Finance"},{v:"commissions",l:"Commission"},{v:"funds",l:"Funds"},{v:"expenses",l:"Expenses"},{v:"payroll",l:"Payroll"},{v:"instructions",l:"Instructions"},{v:"hr",l:"HR"},{v:"invest",l:"Invest"},{v:"content",l:"Content"},{v:"audit",l:"Audit"},{v:"trash",l:"🗑 Trash"}].map(t=>(
               <TabsTrigger key={t.v} value={t.v} className="rounded-full text-[11px] data-[state=active]:bg-[#3B5249] data-[state=active]:text-white px-2.5 py-1.5" data-testid={`admin-tab-${t.v}`}>{t.l}</TabsTrigger>
             ))}
           </TabsList>
@@ -500,6 +503,7 @@ export default function AdminCRMPanel() {
               <div className="flex gap-2 flex-wrap">
                 <Button size="sm" variant="outline" className="rounded-full text-xs text-orange-600 border-orange-300" onClick={async()=>{try{const{data}=await axios.get(`${API}/admin/hard-reset/status`);setHardResetStatus(data);}catch{};setShowHardReset(true);}} data-testid="hard-reset-btn">⏱ Hard Reset (48h)</Button>
                 <Button size="sm" variant="outline" className="rounded-full text-xs text-red-600 border-red-300 bg-red-50" onClick={()=>setShowInstantWipe(true)} data-testid="instant-wipe-btn">🔥 Instant Wipe</Button>
+                <TelecallerTransferPanel />
                 <Input placeholder="Search users..." value={search} onChange={e=>setSearch(e.target.value)} className="rounded-xl w-48" data-testid="admin-search"/>
                 <Button className="rounded-full bg-[#3B5249] text-white text-xs" onClick={()=>setShowCreateUser(true)} data-testid="create-user-btn"><Plus className="w-4 h-4 mr-1"/>Create User</Button>
               </div>
@@ -657,6 +661,8 @@ export default function AdminCRMPanel() {
           <TabsContent value="employees"><AdminEmployeesPanel /></TabsContent>
 
           <TabsContent value="store"><StoreAdminPanel /></TabsContent>
+
+          <TabsContent value="pickup"><PickupLocationsPanel /></TabsContent>
 
           <TabsContent value="agentwithdraws"><AgentWithdrawPanel /></TabsContent>
 
@@ -911,8 +917,11 @@ export default function AdminCRMPanel() {
           </div></TabsContent>
 
           {/* HR TAB */}
-          <TabsContent value="hr"><div className="bg-white rounded-xl border border-[#E5E3DB] p-5"><div className="flex justify-between mb-4"><h3 className="font-heading text-lg font-medium">HR Team</h3><Button size="sm" className="rounded-full bg-[#3B5249] text-white text-xs" onClick={()=>setShowHrMember(true)} data-testid="add-hr-btn"><Plus className="w-3 h-3 mr-1"/>Add Member</Button></div>
+          <TabsContent value="hr"><div className="space-y-4">
+            <HiringPositionsPanel />
+            <div className="bg-white rounded-xl border border-[#E5E3DB] p-5"><div className="flex justify-between mb-4"><h3 className="font-heading text-lg font-medium">HR Team</h3><Button size="sm" className="rounded-full bg-[#3B5249] text-white text-xs" onClick={()=>setShowHrMember(true)} data-testid="add-hr-btn"><Plus className="w-3 h-3 mr-1"/>Add Member</Button></div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">{hrTeam.map(h=>(<div key={h.id} className="border border-[#E5E3DB] rounded-xl p-3"><p className="font-heading font-medium text-sm">{h.name}</p><Badge variant="outline" className="text-[9px] mt-1">{h.role_title}</Badge><p className="text-xs text-[#59615D] mt-1">{h.department} | {h.email}</p><p className="text-xs font-medium mt-1">Salary: Rs.{h.salary}</p></div>))}</div>
+            </div>
           </div></TabsContent>
 
           {/* INVEST TAB */}
